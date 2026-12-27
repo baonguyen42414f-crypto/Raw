@@ -27,9 +27,15 @@ module.exports = async (req, res) => {
   }
 
   const userAgent = String(req.headers["user-agent"] || "");
-  const isBrowser = /Mozilla\/|Chrome\/|Safari\/|Firefox\/|Edg\//i.test(userAgent);
+  const accept = String(req.headers["accept"] || "");
+  const secFetchMode = String(req.headers["sec-fetch-mode"] || "");
 
-  // Mở trên trình duyệt sẽ hiện thông báo như Luaw, còn Roblox HttpGet nhận code Lua gốc
+  // Chỉ coi là trình duyệt khi thực sự mở tab web (gửi text/html hoặc navigate),
+  // tránh nhận nhầm Roblox / Delta HttpGet.
+  const isBrowser =
+    !/roblox/i.test(userAgent) &&
+    (secFetchMode === "navigate" || accept.includes("text/html"));
+
   if (isBrowser) {
     const host = req.headers["x-forwarded-host"] || req.headers.host;
     const proto = req.headers["x-forwarded-proto"] || "https";
